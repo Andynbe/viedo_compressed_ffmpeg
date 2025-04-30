@@ -12,7 +12,7 @@ def load_config():
     return config.presets
 
 def compress_video(input_path, output_path, preset):
-    """使用FFmpeg压缩视频文件
+    """使用FFmpeg压缩视频文件并添加水印
     
     Args:
         input_path (str): 原始视频文件路径
@@ -21,17 +21,50 @@ def compress_video(input_path, output_path, preset):
     """
     preset_config = config.presets[preset]  # 从配置中获取指定预设的参数
     
+    # 检查水印文件是否存在
+    watermark_path = config.watermark['image']
+    if not os.path.exists(watermark_path):
+        print(f"警告: 水印文件 {watermark_path} 不存在，将跳过添加水印")
+        use_watermark = False
+    else:
+        use_watermark = True
+    
     # 构建FFmpeg命令参数列表
-    ffmpeg_cmd = [
-        'ffmpeg',
-        '-i', input_path,  # 输入文件
-        '-c:v', preset_config['video']['codec'],  # 视频编码器
-        '-crf', str(preset_config['video']['crf']),  # 恒定质量系数（值越小质量越高）
-        '-preset', preset_config['video']['preset'],  # 编码速度/质量平衡预设
-        '-c:a', preset_config['audio']['codec'],  # 音频编码器
-        '-b:a', preset_config['audio']['bitrate'],  # 音频比特率
+    ffmpeg_cmd = ['ffmpeg', '-i', input_path]  # 输入文件
+    
+    # 添加水印处理
+    if use_watermark:
+        # 根据配置生成水印位置参数
+        position_map = {
+            'top-left': f"{config.watermark['margin']}:{config.watermark['margin']}",
+            'top-right': f"main_w-overlay_w-{config.watermark['margin']}:{config.watermark['margin']}",
+            'bottom-left': f"{config.watermark['margin']}:main_h-overlay_h-{config.watermark['margin']}",
+            'bottom-right': f"main_w-overlay_w-{config.watermark['margin']}:main_h-overlay_h-{config.watermark['margin']}",
+            'center': f"(main_w-overlay_w)/2:(main_h-overlay_h)/2"
+        }
+        
+        ffmpeg_cmd.extend([
+            '-i', watermark_path,  # 水印文件
+            '-filter_complex',
+            f"[1:v]scale={config.watermark['size']},format=rgba,colorchannelmixer=aa={config.watermark['opacity']}[wm];" +
+            f"[0:v][wm]overlay={position_map[config.watermark['position']]}:format=auto,format=yuv420p",
+            '-c:v', preset_config['video']['codec'],
+            '-crf', str(preset_config['video']['crf']),
+            '-preset', preset_config['video']['preset'],
+        ])
+    else:
+        ffmpeg_cmd.extend([
+            '-c:v', preset_config['video']['codec'],
+            '-crf', str(preset_config['video']['crf']),
+            '-preset', preset_config['video']['preset'],
+        ])
+    
+    # 添加音频参数和输出
+    ffmpeg_cmd.extend([
+        '-c:a', preset_config['audio']['codec'],
+        '-b:a', preset_config['audio']['bitrate'],
         '-y', output_path  # 覆盖输出文件（如果存在）
-    ]
+    ])
     
     try:
         subprocess.run(ffmpeg_cmd, check=True)
@@ -48,10 +81,14 @@ def main():
     - 遍历输入目录中的视频文件
     - 调用压缩函数处理每个视频
     """
-    input_dir = '原视频'  # 原始视频存放目录
-    output_dir = config.output_dir  # 从配置读取输出目录
+    # 使用绝对路径处理目录
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    input_dir = os.path.join(base_dir, '原视频')  # 原始视频存放目录
+    output_dir = os.path.join(base_dir, config.output_dir)  # 输出目录
     
-    # 确保输出目录存在
+    # 确保目录存在
+    if not os.path.exists(input_dir):
+        raise FileNotFoundError(f"输入目录不存在: {input_dir}")
     Path(output_dir).mkdir(exist_ok=True)
     
     # 遍历输入目录中的所有文件

@@ -4,6 +4,15 @@
 # 输出目录配置
 output_dir = "压缩视频"  # 压缩后视频的存储目录
 
+# 水印配置
+watermark = {
+    'image': '水印/FANUC lOGO-透明底(1).png',  # 水印图片路径
+    'position': 'center',     # 水印位置(top-left/top-right/bottom-left/bottom-right/center)
+    'size': '1500:-1',             # 水印宽度1500px(约80%屏幕宽度)，高度按比例缩放
+    'opacity': 0.8,                 # 水印透明度(0.0-1.0)
+    'margin': 10                    # 水印边距(像素)
+}
+
 # 视频压缩预设配置
 presets = {
     # 高清预设 (HD Quality)
