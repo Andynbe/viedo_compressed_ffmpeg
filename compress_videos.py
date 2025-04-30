@@ -21,13 +21,15 @@ def compress_video(input_path, output_path, preset):
     """
     preset_config = config.presets[preset]  # 从配置中获取指定预设的参数
     
-    # 检查水印文件是否存在
-    watermark_path = config.watermark['image']
-    if not os.path.exists(watermark_path):
-        print(f"警告: 水印文件 {watermark_path} 不存在，将跳过添加水印")
-        use_watermark = False
-    else:
-        use_watermark = True
+    # 检查是否启用水印
+    use_watermark = False
+    if config.watermark['enable'] == 1:
+        # 检查水印文件是否存在
+        watermark_path = config.watermark['image']
+        if not os.path.exists(watermark_path):
+            print(f"警告: 水印文件 {watermark_path} 不存在，将跳过添加水印")
+        else:
+            use_watermark = True
     
     # 构建FFmpeg命令参数列表
     ffmpeg_cmd = ['ffmpeg', '-i', input_path]  # 输入文件

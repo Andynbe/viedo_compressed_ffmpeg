@@ -69,6 +69,7 @@ presets = {
 ### 水印配置
 ```python 
 watermark = {
+    'enable': 1,              # 是否启用水印(1:启用, 0:禁用)
     'image': '水印/FANUC lOGO-透明底(1).png',  # 水印图片路径
     'position': 'bottom-right',  # 位置(top-left/top-right/bottom-left/bottom-right/center)
     'size': '1500:-1',          # 水印大小(宽度1500px，高度自动缩放)
