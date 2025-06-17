@@ -4,6 +4,11 @@
 - Windows 10/11 操作系统
 - Python 3.6+
 - FFmpeg (需预先安装)
+- CUDA加速支持(可选):
+  - NVIDIA显卡(支持CUDA计算能力5.0+)
+  - NVIDIA驱动470+
+  - CUDA Toolkit 11.0+
+  - FFmpeg需编译包含NVENC支持
 
 ---
 
@@ -100,6 +105,37 @@ watermark['size'] = '1200:-1'  # 宽度1200px
 ```
 
 ---
+
+## 高级配置
+
+### CUDA硬件加速配置
+1. 启用/禁用CUDA加速:
+```python
+enable_cuda = 1  # 1:启用CUDA加速, 0:禁用(使用CPU编码)
+gpu_device = 0   # 使用的GPU设备编号(多GPU系统可指定)
+```
+
+2. 编码器配置示例:
+```python
+presets = {
+    'hd_nvenc': {
+        'video': {
+            'cuda_codec': 'h264_nvenc',  # NVIDIA H.264编码器
+            'cuda_preset': 'p7',         # 质量预设(p1-p7, p7质量最高)
+            'rc': 'constqp',             # 恒定质量模式
+            'gpu': 0                     # GPU设备编号
+        }
+    }
+}
+```
+
+3. 性能优化建议:
+   - 推荐使用`h264_nvenc`或`hevc_nvenc`编码器
+   - 根据显卡性能选择预设:
+     - 高端显卡: 使用p6/p7预设
+     - 中端显卡: 使用p4/p5预设
+   - 调整`crf`值控制质量(推荐18-28)
+   - 多GPU系统可指定不同GPU设备
 
 ## 注意事项
 1. 确保FFmpeg已正确安装并加入系统PATH
