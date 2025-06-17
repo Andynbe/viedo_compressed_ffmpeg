@@ -50,15 +50,22 @@ def compress_video(input_path, output_path, preset):
             '-filter_complex',
             f"[1:v]scale={config.watermark['size']},format=rgba,colorchannelmixer=aa={config.watermark['opacity']}[wm];" +
             f"[0:v][wm]overlay={position_map[config.watermark['position']]}:format=auto,format=yuv420p",
-            '-c:v', preset_config['video']['codec'],
+        ])
+    
+    # 添加视频编码参数
+    if config.enable_cuda == 1:
+        ffmpeg_cmd.extend([
+            '-c:v', preset_config['video']['cuda_codec'],
+            '-preset', preset_config['video']['cuda_preset'],
+            '-rc', preset_config['video']['rc'],
+            '-gpu', str(preset_config['video']['gpu']),
             '-crf', str(preset_config['video']['crf']),
-            '-preset', preset_config['video']['preset'],
         ])
     else:
         ffmpeg_cmd.extend([
             '-c:v', preset_config['video']['codec'],
-            '-crf', str(preset_config['video']['crf']),
             '-preset', preset_config['video']['preset'],
+            '-crf', str(preset_config['video']['crf']),
         ])
     
     # 添加音频参数和输出
