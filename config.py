@@ -29,7 +29,8 @@ presets = {
             'crf': 23,           # 恒定质量系数 (18-28，值越小质量越高)
             'preset': 'slow',    # 编码速度/质量平衡 (slow质量更好但编码更慢)
             'cuda_preset': 'p7',  # nvenc专用预设(p1-p7, p7质量最好)
-            'rc': 'constqp'     # nvenc速率控制模式
+            'rc': 'constqp',     # nvenc速率控制模式
+            'gpu': 0             # GPU设备编号
         },
         'audio': {
             'codec': 'aac',      # 音频编码器
@@ -46,7 +47,8 @@ presets = {
             'crf': 28,           # 较高压缩率
             'preset': 'fast',    # 编码速度/质量平衡
             'cuda_preset': 'p7',
-            'rc': 'constqp'
+            'rc': 'constqp',
+            'gpu': 0
         },
         'audio': {
             'codec': 'aac',
