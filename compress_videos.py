@@ -3,13 +3,17 @@ import subprocess
 from pathlib import Path
 import config
 
-def load_config():
-    """加载并返回视频压缩预设配置
-    
-    Returns:
-        dict: 包含不同压缩预设的配置字典
-    """
-    return config.presets
+# 水印位置映射表（模块级常量，避免每次调用重建）
+_position_map = {
+    'top-left': f"{config.watermark['margin']}:{config.watermark['margin']}",
+    'top-right': f"main_w-overlay_w-{config.watermark['margin']}:{config.watermark['margin']}",
+    'bottom-left': f"{config.watermark['margin']}:main_h-overlay_h-{config.watermark['margin']}",
+    'bottom-right': f"main_w-overlay_w-{config.watermark['margin']}:main_h-overlay_h-{config.watermark['margin']}",
+    'center': f"(main_w-overlay_w)/2:(main_h-overlay_h)/2"
+}
+
+# 缓存水印文件是否存在
+_watermark_available = None
 
 def compress_video(input_path, output_path, preset):
     """使用FFmpeg压缩视频文件并添加水印
@@ -24,32 +28,24 @@ def compress_video(input_path, output_path, preset):
     # 检查是否启用水印
     use_watermark = False
     if config.watermark['enable'] == 1:
-        # 检查水印文件是否存在
+        global _watermark_available
         watermark_path = config.watermark['image']
-        if not os.path.exists(watermark_path):
-            print(f"警告: 水印文件 {watermark_path} 不存在，将跳过添加水印")
-        else:
-            use_watermark = True
+        if _watermark_available is None:
+            _watermark_available = os.path.exists(watermark_path)
+            if not _watermark_available:
+                print(f"警告: 水印文件 {watermark_path} 不存在，将跳过添加水印")
+        use_watermark = _watermark_available
     
     # 构建FFmpeg命令参数列表
     ffmpeg_cmd = ['ffmpeg', '-i', input_path]  # 输入文件
     
     # 添加水印处理
     if use_watermark:
-        # 根据配置生成水印位置参数
-        position_map = {
-            'top-left': f"{config.watermark['margin']}:{config.watermark['margin']}",
-            'top-right': f"main_w-overlay_w-{config.watermark['margin']}:{config.watermark['margin']}",
-            'bottom-left': f"{config.watermark['margin']}:main_h-overlay_h-{config.watermark['margin']}",
-            'bottom-right': f"main_w-overlay_w-{config.watermark['margin']}:main_h-overlay_h-{config.watermark['margin']}",
-            'center': f"(main_w-overlay_w)/2:(main_h-overlay_h)/2"
-        }
-        
         ffmpeg_cmd.extend([
             '-i', watermark_path,  # 水印文件
             '-filter_complex',
             f"[1:v]scale={config.watermark['size']},format=rgba,colorchannelmixer=aa={config.watermark['opacity']}[wm];" +
-            f"[0:v][wm]overlay={position_map[config.watermark['position']]}:format=auto,format=yuv420p",
+            f"[0:v][wm]overlay={_position_map[config.watermark['position']]}:format=auto,format=yuv420p",
         ])
     
     # 添加视频编码参数
@@ -58,7 +54,7 @@ def compress_video(input_path, output_path, preset):
             '-c:v', preset_config['video']['cuda_codec'],
             '-preset', preset_config['video']['cuda_preset'],
             '-rc', preset_config['video']['rc'],
-            '-gpu', str(preset_config['video']['gpu']),
+            '-gpu', str(preset_config['video'].get('gpu', 0)),
             '-crf', str(preset_config['video']['crf']),
         ])
     else:
@@ -105,12 +101,14 @@ def main():
         # 过滤视频文件（支持格式：mp4/mov/avi/mkv）
         if video_file.lower().endswith(('.mp4', '.mov', '.avi', '.mkv')):
             input_path = os.path.join(input_dir, video_file)  # 构造完整输入路径
-            # 生成输出文件名（保留原名+配置中的格式后缀）
-            output_name = f"{os.path.splitext(video_file)[0]}.{config.presets['hd']['format']}"
+            # 使用 config 中指定的默认预设
+            preset_name = config.default_preset
+            # 生成输出文件名（保留原名 + 该预设配置的格式后缀）
+            output_name = f"{os.path.splitext(video_file)[0]}.{config.presets[preset_name]['format']}"
             output_path = os.path.join(output_dir, output_name)  # 构造完整输出路径
-            
-            # 调用压缩函数，使用hd预设
-            compress_video(input_path, output_path, 'hd')
+
+            # 调用压缩函数
+            compress_video(input_path, output_path, preset_name)
 
 if __name__ == "__main__":
     main()  # 程序入口

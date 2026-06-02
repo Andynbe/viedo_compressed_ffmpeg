@@ -2,8 +2,8 @@
 # 定义不同压缩预设参数和输出目录
 
 # 全局配置
-enable_cuda = 1  # 是否启用CUDA加速(1:启用, 0:禁用)
-gpu_device = 1   # 使用的GPU设备编号
+enable_cuda = 1     # 是否启用CUDA加速(1:启用, 0:禁用)
+default_preset = 'hd'  # 默认压缩预设名称（参考下方 presets 字典）
 
 # 输出目录配置
 output_dir = "压缩视频"  # 压缩后视频的存储目录
