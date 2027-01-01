@@ -1,5 +1,7 @@
 __pycache__/
 *.pyc
-水印/*
-!水印/.gitkeep
+/水印/*
+/水印/*.*
+!/水印/.gitkeep
+
 
