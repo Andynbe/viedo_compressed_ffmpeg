@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from subprocess import TimeoutExpired
 
-from .probe import capture
+from .probe import capture, tool
 
 ENGINES = {
     "nvenc": {"h264": "h264_nvenc", "hevc": "hevc_nvenc"},
@@ -15,7 +15,7 @@ LOGO = ["-f", "lavfi", "-i", "color=red@0.5:s=64x32,format=yuva420p"]
 
 def trial(args):
     try:
-        capture(["ffmpeg", "-v", "error", *SOURCE, *args, "-frames:v", "3",
+        capture([tool("ffmpeg"), "-v", "error", *SOURCE, *args, "-frames:v", "3",
                  "-an", "-f", "null", "-"], timeout=15)
         return True
     except (ValueError, OSError, TimeoutExpired):

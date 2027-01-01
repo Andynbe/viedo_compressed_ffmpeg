@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .hardware import candidates
 from .paths import publish
-from .probe import NO_WINDOW, dimensions, number, probe
+from .probe import NO_WINDOW, dimensions, number, probe, tool
 from .watermark import Watermark
 
 
@@ -123,7 +123,7 @@ def build_command(info, dest, settings, name, pipeline, baked=None, aq=False):
     gpu = pipeline == "cuda"
     w, h = dimensions(info, settings.limit)
     resize = (w, h) != (info["width"], info["height"])
-    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-loglevel", "error", "-nostats",
+    cmd = [tool("ffmpeg"), "-hide_banner", "-nostdin", "-loglevel", "error", "-nostats",
            "-progress", "pipe:1", "-stats_period", "0.25", "-y"]
     if pipeline in ("cuda", "gpu-overlay", "hybrid"):
         cmd += ["-hwaccel", "cuda", "-hwaccel_device", str(profile.gpu)]

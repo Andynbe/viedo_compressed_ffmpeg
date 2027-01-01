@@ -1,13 +1,26 @@
 import json
 import math
+import shutil
 import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 VIDEO = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".flv", ".wmv"}
 IMAGE = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif", ".gif"}
-ROOT = Path(__file__).resolve().parents[1]
+FROZEN = bool(getattr(sys, "frozen", False))
+BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1])).resolve()
+ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parents[1]
+
+
+def tool(name):
+    exe = f"{name}.exe" if sys.platform == "win32" else name
+    for folder in (BUNDLE_ROOT / "ffmpeg_bin", ROOT / "ffmpeg_bin", ROOT):
+        candidate = folder / exe
+        if candidate.is_file():
+            return str(candidate)
+    return shutil.which(name) or name
 
 
 def capture(args, timeout=30):
@@ -49,7 +62,7 @@ def parse_probe(data, path):
 
 def probe(path):
     path = Path(path).resolve(strict=True)
-    raw = capture(["ffprobe", "-v", "error", "-show_format", "-show_streams",
+    raw = capture([tool("ffprobe"), "-v", "error", "-show_format", "-show_streams",
                    "-of", "json", str(path)])
     info = parse_probe(json.loads(raw), path)
     info["size"] = path.stat().st_size
@@ -63,6 +76,6 @@ def dimensions(info, limit):
 
 
 def thumbnail(path):
-    return capture(["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:V:0",
+    return capture([tool("ffmpeg"), "-v", "error", "-i", str(path), "-map", "0:V:0",
                     "-frames:v", "1", "-vf", "scale=960:540:force_original_aspect_ratio=decrease",
                     "-q:v", "3", "-f", "image2pipe", "-c:v", "mjpeg", "-"])

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .probe import capture, probe
+from .probe import capture, probe, tool
 
 try:
     from PIL import Image
@@ -77,7 +77,7 @@ class WatermarkCache:
                         rgba.putalpha(rgba.getchannel("A").point(lambda a: round(a * mark.opacity)))
                         rgba.save(dest, compress_level=1)
                 else:
-                    capture(["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vf",
+                    capture([tool("ffmpeg"), "-v", "error", "-y", "-i", str(path), "-vf",
                              f"scale={size[0]}:{size[1]}:flags=lanczos,format=rgba,"
                              f"colorchannelmixer=aa={mark.opacity}", "-frames:v", "1", str(dest)])
                 self.files[key] = dest

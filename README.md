@@ -8,7 +8,7 @@
 
 ## 核心特性
 
-- **独立桌面应用，开箱即用**：双击 [launch_app.bat](launch_app.bat) 自动探测本机 Python 3.10+ 与 Tkinter（自动跳过 WindowsApps 占位别名），以 Edge / Chrome `--app=` 无地址栏独立窗口打开，仅监听本机 `127.0.0.1` 随机端口，采用同源校验与会话令牌保护。
+- **独立桌面应用，开箱即用**：提供带专用扁平图标的微型原生启动器 `轻映压缩.exe`（并保留 [launch_app.bat](launch_app.bat) 兼容入口），自动探测本机 Python 3.10+ 与 Tkinter（跳过 WindowsApps 占位别名），无黑框以 Edge / Chrome `--app=` 独立窗口打开，仅监听本机 `127.0.0.1` 随机端口，采用同源校验与会话令牌保护。
 - **App 内直接选择视频与水印**：
   - 调用 Windows 原生置顶文件/文件夹选择器多选视频（支持 MP4、MOV、AVI、MKV、WebM、FLV、WMV）或批量导入目录，也可一键载入项目 `原视频/` 目录。
   - 自动解析分辨率、帧率、时长、体积与音视频编码；点击任意视频即可在预览舞台加载**真实视频首帧**。
@@ -52,12 +52,20 @@
 
 ### 2. 启动桌面应用
 
-- **推荐方式**：直接双击项目根目录的 [launch_app.bat](launch_app.bat)。
-- **命令行方式**：
+- **推荐方式**：直接双击项目根目录带专用图标的 **`轻映压缩.exe`**（无命令行黑框）。
+- **脚本方式**：双击 [launch_app.bat](launch_app.bat)，或在终端运行：
 
 ```powershell
 python -B app.py
 ```
+
+> 如修改了启动器或图标，可运行 `python -B launcher/build_launcher.py` 重新生成 `ui/app.ico` 与轻量启动器 `轻映压缩.exe`（使用 Windows 自带 .NET `csc.exe`，无需额外安装 SDK）。
+> 如需打包**全内置单文件分发版**（仅一个 `.exe`，内置 Python 运行时、UI、专用图标与 FFmpeg，拷贝到无 Python/FFmpeg 的 Windows 电脑也可直接双击运行），请运行：
+>
+> ```powershell
+> python -B launcher/build_standalone.py        # 全内置单文件版 -> dist/轻映压缩.exe
+> python -B launcher/build_standalone.py --lite # 轻量单文件版（不含 FFmpeg，复用系统 PATH）
+> ```
 
 > **提示**：项目已通过 [.gitignore](.gitignore) 忽略 `/水印/*` 下的本地素材文件。你可以将常用 PNG 透明水印放入 `水印/` 目录以便在下拉框快速切换；如果在该目录放入 `fanuc徽章+LOGO.png`，桌面端顶部品牌栏将自动显示该横版标识（缺省时自动以纯文本标题展示）。
 
@@ -116,7 +124,11 @@ python -B compress_videos.py
 
 ```text
 ffmpeg/
-├── launch_app.bat        # Windows 双击一键启动脚本（支持 --check 环境检查）
+├── 轻映压缩.exe          # 带专用图标的 Windows 原生无黑框启动器（推荐双击启动）
+├── launch_app.bat        # Windows 批处理兼容启动脚本（支持 --check 环境检查）
+├── launcher/
+│   ├── Launcher.cs       # 原生启动器源码（自动查找 Python 3.10+ 并静默启动）
+│   └── build_launcher.py # 生成多尺寸 ui/app.ico 并调用系统 csc.exe 编译启动器
 ├── app.py                # 桌面应用入口（启动本地服务与独立窗口）
 ├── server.py             # 本机 HTTP API、SSE 进度推送与原生文件选择器接口
 ├── compress_videos.py    # 兼容保留的命令行批处理入口

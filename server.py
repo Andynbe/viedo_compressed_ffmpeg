@@ -14,13 +14,14 @@ from urllib.parse import parse_qs, urlsplit
 from core.encoder import PROFILES, Settings
 from core.hardware import candidates, detect
 from core.paths import plan_outputs
-from core.probe import IMAGE, ROOT, VIDEO, probe, thumbnail
+from core.probe import BUNDLE_ROOT, FROZEN, IMAGE, ROOT, VIDEO, probe, thumbnail
 from core.queue_manager import QueueManager
 from core.watermark import Watermark
 
-UI = ROOT / "ui"
+UI = BUNDLE_ROOT / "ui"
 STATIC = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css",
-          "/app.js": "app.js", "/scenery.svg": "scenery.svg", "/icon.svg": "icon.svg"}
+          "/app.js": "app.js", "/scenery.svg": "scenery.svg", "/icon.svg": "icon.svg",
+          "/favicon.ico": "app.ico", "/app.ico": "app.ico"}
 
 
 def choose(kind):
@@ -220,11 +221,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if route in STATIC:
                 path = UI / STATIC[route]
-                mime = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
-                        ".svg": "image/svg+xml"}[path.suffix]
-                self.send_data(path.read_bytes(), mime + "; charset=utf-8")
+                if path.suffix == ".ico":
+                    self.send_data(path.read_bytes(), "image/x-icon")
+                else:
+                    mime = {".html": "text/html", ".css": "text/css", ".js": "text/javascript",
+                            ".svg": "image/svg+xml"}[path.suffix]
+                    self.send_data(path.read_bytes(), mime + "; charset=utf-8")
             elif route == "/brand-logo.png":
                 path = s.root / "水印" / "fanuc徽章+LOGO.png"
+                if (not path.is_file() or path.is_symlink()) and FROZEN:
+                    path = BUNDLE_ROOT / "assets" / "brand-logo.png"
                 if not path.is_file() or path.is_symlink():
                     return self.reply({"error": "不存在的资源"}, 404)
                 self.send_data(path.read_bytes(), "image/png")

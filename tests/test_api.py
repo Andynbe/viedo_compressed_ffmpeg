@@ -68,7 +68,8 @@ class DesktopAPI(unittest.TestCase):
     def test_end_to_end(self):
         for path, marker in [("/", b"<!doctype html>"), ("/index.html", b"/app.js"),
                              ("/styles.css", b"--accent"), ("/app.js", b"EventSource"),
-                             ("/icon.svg", b"<svg"), ("/scenery.svg", b"<svg")]:
+                             ("/icon.svg", b"<svg"), ("/scenery.svg", b"<svg"),
+                             ("/favicon.ico", b"\x00\x00\x01\x00")]:
             self.assertIn(marker, self.request(path, raw=True))
         self.assertEqual(self.request("/api/health")["token"], self.token)
         self.app.hardware.result(timeout=60)
