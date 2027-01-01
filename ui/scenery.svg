@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse" y="30">
+      <path d="M0 60V0h60" stroke="#3D3D3D" stroke-width="2"/>
+    </pattern>
+    <path id="cross" d="M-9 0H9M0-9V9" stroke="#C9C9C9" stroke-width="2"/>
+    <path id="ticks" d="M0 0v12m20-12v6m20-6v6m20-6v6m20-6v6m20-6v6m20-6v12" stroke="#C9C9C9" stroke-width="2"/>
+  </defs>
+  <path fill="#646464" d="M0 0h960v540H0z"/>
+  <path fill="url(#grid)" d="M0 0h960v540H0z"/>
+  <path stroke="#C9C9C9" stroke-width="2" stroke-dasharray="8 10" d="M60 54h840v432H60z"/>
+  <path stroke="#F4F4F4" stroke-width="4" d="M26 66V26h40m828 0h40v40m0 408v40h-40m-828 0H26v-40"/>
+  <path stroke="#C9C9C9" stroke-width="2" d="M480 0v78m0 384v78M0 270h84m792 0h84"/>
+  <use href="#ticks" x="360"/><use href="#ticks" x="480"/>
+  <g transform="translate(0 540) scale(1 -1)">
+    <use href="#ticks" x="360"/><use href="#ticks" x="480"/>
+  </g>
+  <use href="#cross" x="240" y="150"/><use href="#cross" x="720" y="150"/>
+  <use href="#cross" x="240" y="390"/><use href="#cross" x="720" y="390"/>
+  <path stroke="#C9C9C9" stroke-width="2" d="M232 270h-20m536 0h-20M480 176v20m0 148v20"/>
+  <path fill="#141414" d="M390 421h36v14h-36z"/>
+  <path fill="#3D3D3D" d="M426 421h36v14h-36z"/>
+  <path fill="#C9C9C9" d="M498 421h36v14h-36z"/>
+  <path fill="#FFFFFF" d="M534 421h36v14h-36z"/>
+  <path stroke="#C9C9C9" d="M390 421h180v14H390z"/>
+</svg>

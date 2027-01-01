@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>轻映压缩</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="app-bar">
+    <div class="fanuc-logo-zone"><img src="/brand-logo.png" alt="FANUC"></div>
+    <div class="brand">轻映压缩<small lang="en">Video Compressor</small></div>
+    <div class="segments" id="theme" role="group" aria-label="外观">
+      <button data-value="light" aria-label="浅色" title="浅色"><i data-i="sun"></i><span>浅色</span></button>
+      <button data-value="dark" aria-label="深色" title="深色"><i data-i="moon"></i><span>深色</span></button>
+    </div>
+  </header>
+  <aside>
+    <nav aria-label="工作区">
+      <button class="nav active" data-view="workspace" aria-current="page"><i data-i="film"></i>视频压缩</button>
+      <button class="nav" data-view="history"><i data-i="queue"></i>任务队列<span class="badge" id="count">0</span></button>
+    </nav>
+    <h2 id="profileTitle">压缩预设</h2>
+    <div id="profiles" role="group" aria-labelledby="profileTitle">
+      <button data-preset="fast" class="chosen" aria-pressed="true"><span class="tile"><i data-i="bolt"></i></span><span>极速压缩<small>H.264 · 日常推荐</small></span></button>
+      <button data-preset="balanced" aria-pressed="false"><span class="tile"><i data-i="screen"></i></span><span>均衡高清<small>H.264 · 通用兼容</small></span></button>
+      <button data-preset="compact" aria-pressed="false"><span class="tile"><i data-i="box"></i></span><span>极致小体积<small>HEVC · 节省空间</small></span></button>
+      <button data-preset="archive" aria-pressed="false"><span class="tile"><i data-i="gem"></i></span><span>高画质归档<small>H.264 · 保留细节</small></span></button>
+    </div>
+    <div class="engine-panel">
+      <label for="engine"><i data-i="chip"></i>编码引擎</label>
+      <div class="select"><select id="engine"><option value="auto">自动最优</option></select></div>
+      <div class="engine" role="status"><i data-i="clock"></i><span id="hardware">正在检测引擎…</span></div>
+    </div>
+  </aside>
+  <main>
+    <div id="scroll">
+      <h1 id="title" class="visually-hidden">视频压缩</h1>
+      <div id="workspace">
+        <div class="left">
+          <section class="sources">
+            <div class="heading"><h2><i data-i="files"></i>视频文件<span class="badge" id="total">0</span></h2>
+              <div class="source-actions">
+                <button id="clear" class="link danger" hidden><i data-i="trash"></i>清空列表</button>
+                <button class="link" id="defaults" title="导入默认原视频目录"><i data-i="tray"></i>导入默认原视频目录</button>
+              </div>
+            </div>
+            <div id="empty">
+              <div class="art" aria-hidden="true"><i data-i="video"></i></div>
+              <strong>添加待压缩的视频</strong>
+              <small>支持 MP4、MOV、AVI、MKV、WebM、FLV、WMV</small>
+            </div>
+            <div id="videos" hidden></div>
+            <div class="imports">
+              <button class="primary" id="add"><i data-i="plus"></i>添加视频文件</button>
+              <button class="soft" id="folder"><i data-i="folder"></i>添加文件夹</button>
+            </div>
+          </section>
+          <section class="output">
+            <div class="heading"><h2><i data-i="export"></i>输出设置</h2><span class="note" id="format">MP4 · H.264</span></div>
+            <div class="segments" id="mode" role="group" aria-label="输出位置">
+              <button data-value="source" class="selected">原视频同目录</button><button data-value="custom">自定义输出目录</button>
+            </div>
+            <div id="destination" hidden>
+              <div class="row"><span class="path" id="directory"></span><button id="chooseDir" class="soft">选择目录</button><button class="link" id="resetDir">恢复默认</button></div>
+              <div class="row"><label for="overwrite">允许覆盖同名输出</label><input type="checkbox" class="switch" id="overwrite"></div>
+            </div>
+            <div class="row"><label for="suffix">文件名后缀</label><input type="text" id="suffix" maxlength="64" value="_compressed" spellcheck="false"></div>
+            <div class="row"><label for="limit">分辨率上限</label>
+              <div class="select"><select id="limit"><option value="0">保持原分辨率</option><option value="1080">限制 1080p</option><option value="720">限制 720p</option></select></div>
+            </div>
+            <div class="hint" id="safety" role="status"><i data-i="shield"></i><span id="safetyText">生成新文件，重名时自动编号，保留原视频。</span></div>
+          </section>
+        </div>
+        <section class="watermark">
+          <div class="heading"><h2><i data-i="stamp"></i><label for="enabled">图片水印</label></h2>
+            <div class="toggle"><span id="markState" aria-hidden="true">已开启</span><input type="checkbox" id="enabled" class="switch" checked></div>
+          </div>
+          <div id="stage">
+            <div id="frame"><img id="scene" src="/scenery.svg" alt=""><img alt="" id="wmPreview" hidden></div>
+          </div>
+          <div class="caption"><i data-i="frame"></i><span id="stageLabel">效果预览</span><span id="resolution"></span></div>
+          <fieldset id="controls">
+            <div class="picker"><div class="select"><select id="image" aria-label="项目水印图片"></select></div>
+              <button id="chooseImage" class="link"><i data-i="folder"></i>选择本地图片</button></div>
+            <div class="rule"></div>
+            <div class="row"><span>水印位置</span>
+              <div class="segments positions" id="position" role="group" aria-label="水印位置">
+                <button data-value="top-left" title="左上" aria-label="左上"></button>
+                <button data-value="top-right" title="右上" aria-label="右上"></button>
+                <button data-value="center" title="居中" aria-label="居中" class="selected"></button>
+                <button data-value="bottom-left" title="左下" aria-label="左下"></button>
+                <button data-value="bottom-right" title="右下" aria-label="右下"></button>
+              </div>
+            </div>
+            <div class="row"><span>大小模式</span><div class="segments" id="sizeMode" role="group" aria-label="大小模式"><button data-value="percent" class="selected">按比例</button><button data-value="pixels">固定像素</button></div></div>
+            <div class="slide"><label for="width">水印宽度</label><div class="track"><input id="width" type="range" min="1" max="100" value="50"></div><output for="width" id="widthVal"></output></div>
+            <div class="slide"><label for="opacity">不透明度</label><div class="track"><input id="opacity" type="range" min="0" max="100" value="25"></div><output for="opacity" id="opacityVal"></output></div>
+            <div class="slide"><label for="margin">边距</label><div class="track"><input id="margin" type="range" min="0" max="300" value="16"></div><output for="margin" id="marginVal"></output></div>
+          </fieldset>
+        </section>
+      </div>
+      <div id="history" hidden></div>
+    </div>
+    <footer>
+      <div id="summary"><strong>未添加视频</strong><small>选择文件后即可开始</small></div>
+      <div class="workers"><span title="默认同时处理 2 个视频，显存不足时请选择 1">并发任务</span>
+        <div class="segments" id="workers" role="group" aria-label="并发任务"><button data-value="1">1</button><button class="selected" data-value="2">2</button><button data-value="3">3</button></div>
+        <button id="help" class="help" title="并发任务说明" aria-label="并发任务说明"><i data-i="info"></i></button>
+      </div>
+      <button class="primary start" id="start" disabled><i data-i="play"></i><span>开始压缩</span></button>
+    </footer>
+  </main>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
